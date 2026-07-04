@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { User, Wrench, BarChart3, Mail } from "lucide-react";
+import { User, Wrench, BarChart3, Mail, Upload, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button, Card, Input, Label } from "@/components/ui";
 import { useStore } from "@/lib/store";
@@ -100,6 +100,8 @@ function LoginInner() {
           ))}
         </div>
 
+        {preselect === "tech" && <TechDocs onSubmit={() => go("tech", "/tecnico")} />}
+
         {/* Cosmetic auth block */}
         <Card className="mt-8 w-full max-w-md p-6">
           <p className="text-center text-xs font-semibold uppercase tracking-wide text-slate-400">
@@ -128,9 +130,6 @@ function LoginInner() {
               <Mail width={16} height={16} /> Ingresar con correo
             </Button>
           </div>
-          <p className="mt-4 text-center text-xs text-slate-400">
-            Demo MVP — la autenticación es simulada.
-          </p>
         </Card>
       </div>
     </div>
@@ -142,6 +141,55 @@ export default function LoginPage() {
     <Suspense fallback={null}>
       <LoginInner />
     </Suspense>
+  );
+}
+
+const REQUIRED_DOCS = [
+  "Documento de identidad (DNI)",
+  "Certificado técnico / oficio",
+];
+
+// ponytail: cosmetic only — flips to a check on click, nothing is uploaded/stored.
+function TechDocs({ onSubmit }: { onSubmit: () => void }) {
+  const [done, setDone] = useState<boolean[]>([false, false, false]);
+  return (
+    <Card className="mt-8 w-full max-w-md p-6">
+      <div className="flex items-center gap-2">
+        <ShieldCheck width={18} height={18} className="text-emerald-600" />
+        <p className="text-sm font-bold text-slate-900">Verificación de técnico</p>
+      </div>
+      <p className="mt-1 text-sm text-slate-500">
+        Sube la documentación que certifica tus capacidades. Revisamos cada perfil
+        antes de activarlo.
+      </p>
+      <div className="mt-4 space-y-2">
+        {REQUIRED_DOCS.map((doc, i) => (
+          <button
+            key={doc}
+            onClick={() => setDone((d) => d.map((v, j) => (j === i ? true : v)))}
+            className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-3 text-left text-sm transition hover:bg-slate-50"
+          >
+            <span className="font-medium text-slate-700">{doc}</span>
+            {done[i] ? (
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
+                <CheckCircle2 width={15} height={15} /> Cargado
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600">
+                <Upload width={15} height={15} /> Subir
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      <Button
+        className="mt-4 w-full"
+        variant="success"
+        onClick={onSubmit}
+      >
+        Enviar y continuar
+      </Button>
+    </Card>
   );
 }
 
